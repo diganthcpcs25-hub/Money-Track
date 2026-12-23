@@ -4,30 +4,36 @@ const transactionSchema = new mongoose.Schema(
   {
     amount: {
       type: Number,
-      required: true,
+      required: [true, "Amount is required"],
+      min: [0.01, "Amount must be greater than zero"],
     },
 
     type: {
       type: String,
       enum: ["income", "expense"],
-      required: true,
+      required: [true, "Transaction type is required"],
     },
 
     category: {
       type: String,
-      required: true,
+      required: [true, "Category is required"],
+      trim: true,
+      minlength: [1, "Category cannot be empty"],
     },
 
     description: {
       type: String,
+      trim: true,
+      maxlength: [200, "Description cannot exceed 200 characters"],
+      default: "",
     },
 
     date: {
       type: Date,
       default: Date.now,
+      required: true,
     },
 
-    // Soft delete
     isDeleted: {
       type: Boolean,
       default: false,
