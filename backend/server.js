@@ -15,6 +15,12 @@ app.use(
   require("./routes/transactionRoutes")
 );
 
+// Connect device routes
+app.use(
+  "/api/devices",
+  require("./routes/deviceRoutes")
+);
+
 // Test homepage
 app.get("/", (req, res) => {
   res.send("MoneyTrack Backend Running");
