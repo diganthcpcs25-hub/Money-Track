@@ -2,6 +2,13 @@ const mongoose = require("mongoose");
 
 const transactionSchema = new mongoose.Schema(
   {
+    deviceId: {
+     type: mongoose.Schema.Types.ObjectId,
+     ref: "Device",
+     required: true,
+     index: true,
+    },
+    
     amount: {
       type: Number,
       required: [true, "Amount is required"],

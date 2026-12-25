@@ -3,8 +3,10 @@ const Transaction = require("../models/Transaction");
 // Add a new transaction
 const createTransaction = async (req, res) => {
   try {
-    const transaction = await Transaction.create(req.body);
-
+    const transaction = await Transaction.create({
+      ...req.body,
+      deviceId: req.deviceId,
+    });
     res.status(201).json(transaction);
   } catch (error) {
     const statusCode =
@@ -37,8 +39,9 @@ const getTransactions = async (req, res) => {
     } = req.query;
 
     const filter = {
-      isDeleted: { $ne: true },
-    };
+  deviceId: req.deviceId,
+  isDeleted: { $ne: true },
+};
 
     if (type) {
       filter.type = type;
@@ -117,11 +120,15 @@ const updateTransaction = async (req, res) => {
     if (category !== undefined) updates.category = category;
     if (description !== undefined) updates.description = description;
 
-    const transaction = await Transaction.findByIdAndUpdate(
-      req.params.id,
-      { $set: updates },
-      { new: true, runValidators: true }
-    );
+    const transaction = await Transaction.findOneAndUpdate(
+  {
+    _id: req.params.id,
+    deviceId: req.deviceId,
+    isDeleted: { $ne: true },
+  },
+  { $set: updates },
+  { new: true, runValidators: true }
+);
 
     if (!transaction) {
       return res.status(404).json({
@@ -142,9 +149,10 @@ const deleteTransaction = async (req, res) => {
   try {
     const transaction = await Transaction.findOneAndUpdate(
       {
-        _id: req.params.id,
-        isDeleted: { $ne: true },
-      },
+  _id: req.params.id,
+  deviceId: req.deviceId,
+  isDeleted: { $ne: true },
+},
       {
         $set: {
           isDeleted: true,
@@ -177,10 +185,11 @@ const deleteTransaction = async (req, res) => {
 const restoreTransaction = async (req, res) => {
   try {
     const transaction = await Transaction.findOneAndUpdate(
-      {
-        _id: req.params.id,
-        isDeleted: true,
-      },
+  {
+    _id: req.params.id,
+    deviceId: req.deviceId,
+    isDeleted: true,
+  },
       {
         $set: {
           isDeleted: false,

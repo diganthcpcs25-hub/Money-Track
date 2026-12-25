@@ -5,7 +5,9 @@ const {
   registerDevice,
 } = require("../controllers/deviceController");
 
-// Register a new device
-router.post("/register", registerDevice);
+const registrationLimiter = require("../middleware/registrationLimiter");
+
+// Limit repeated device registration attempts
+router.post("/register", registrationLimiter, registerDevice);
 
 module.exports = router;

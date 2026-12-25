@@ -2,6 +2,8 @@ const express = require("express");
 
 const router = express.Router();
 
+const authenticateDevice = require("../middleware/deviceAuth");
+
 const {
   createTransaction,
   getTransactions,
@@ -9,6 +11,9 @@ const {
   deleteTransaction,
   restoreTransaction,
 } = require("../controllers/transactionController");
+
+// Require device authentication for all transaction routes
+router.use(authenticateDevice);
 
 // Add transaction
 router.post("/", createTransaction);
