@@ -3,12 +3,12 @@ const mongoose = require("mongoose");
 const transactionSchema = new mongoose.Schema(
   {
     deviceId: {
-     type: mongoose.Schema.Types.ObjectId,
-     ref: "Device",
-     required: true,
-     index: true,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Device",
+      required: true,
+      index: true,
     },
-    
+
     amount: {
       type: Number,
       required: [true, "Amount is required"],
@@ -22,10 +22,40 @@ const transactionSchema = new mongoose.Schema(
     },
 
     category: {
+  type: String,
+  required: [true, "Category is required"],
+  trim: true,
+  minlength: [1, "Category cannot be empty"],
+},
+
+    classification: {
+  type: String,
+  enum: ["needs", "wants", "unnecessary"],
+  default: function () {
+    return this.type === "expense" ? "needs" : undefined;
+  },
+},
+
+    
+
+    paymentMethod: {
       type: String,
-      required: [true, "Category is required"],
+      enum: ["UPI", "Cash", "Credit Card", "Debit Card", "Other"],
+      default: "Other",
+    },
+
+    merchant: {
+      type: String,
       trim: true,
-      minlength: [1, "Category cannot be empty"],
+      maxlength: 100,
+      default: "",
+    },
+
+    source: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: "",
     },
 
     description: {
@@ -53,6 +83,9 @@ const transactionSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+// Classification is only applicable to expenses
+
 
 module.exports = mongoose.model(
   "Transaction",
