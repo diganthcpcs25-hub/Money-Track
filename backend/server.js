@@ -21,6 +21,12 @@ app.use(
   require("./routes/deviceRoutes")
 );
 
+// Connect settings routes
+app.use(
+  "/api/settings",
+  require("./routes/settingsRoutes")
+);
+
 // Test homepage
 app.get("/", (req, res) => {
   res.send("MoneyTrack Backend Running");

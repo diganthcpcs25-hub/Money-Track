@@ -1,5 +1,4 @@
 const express = require("express");
-
 const router = express.Router();
 
 const authenticateDevice = require("../middleware/deviceAuth");
@@ -17,6 +16,10 @@ const {
   getHistorySummary,
 } = require("../controllers/historySummaryController");
 
+const {
+  getFinancialReport,
+} = require("../controllers/reportController");
+
 // Require device authentication for all transaction routes
 router.use(authenticateDevice);
 
@@ -26,16 +29,19 @@ router.post("/", createTransaction);
 // Get transactions
 router.get("/", getTransactions);
 
-// Dashboard summary
+// Dashboard
 router.get("/dashboard", getDashboard);
 
-// Transaction history summary
+// History summary
 router.get("/history-summary", getHistorySummary);
+
+// Financial reports
+router.get("/reports", getFinancialReport);
 
 // Update transaction
 router.put("/:id", updateTransaction);
 
-// Soft-delete transaction
+// Delete transaction
 router.delete("/:id", deleteTransaction);
 
 // Restore transaction
