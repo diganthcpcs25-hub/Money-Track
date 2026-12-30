@@ -27,6 +27,12 @@ app.use(
   require("./routes/settingsRoutes")
 );
 
+// Connect category routes
+app.use(
+  "/api/categories",
+  require("./routes/categoryRoutes")
+);
+
 // Test homepage
 app.get("/", (req, res) => {
   res.send("MoneyTrack Backend Running");
