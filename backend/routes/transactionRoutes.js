@@ -7,12 +7,15 @@ const authenticateDevice = require("../middleware/deviceAuth");
 const {
   createTransaction,
   getTransactions,
-  getDashboard,
-  getHistorySummary,
   updateTransaction,
   deleteTransaction,
   restoreTransaction,
+  getDashboard,
 } = require("../controllers/transactionController");
+
+const {
+  getHistorySummary,
+} = require("../controllers/historySummaryController");
 
 // Require device authentication for all transaction routes
 router.use(authenticateDevice);
