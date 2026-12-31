@@ -1,4 +1,5 @@
-const API_BASE_URL = "http://localhost:5000/api";
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
 
 const DEVICE_TOKEN_KEY = "moneytrack_device_token";
 const DEVICE_ID_KEY = "moneytrack_device_id";
@@ -6,7 +7,6 @@ const DEVICE_ID_KEY = "moneytrack_device_id";
 // Register this browser as a device
 export async function registerDevice() {
   try {
-    // Check whether this browser already has a device token
     const existingToken = localStorage.getItem(DEVICE_TOKEN_KEY);
     const existingDeviceId = localStorage.getItem(DEVICE_ID_KEY);
 
@@ -17,7 +17,6 @@ export async function registerDevice() {
       };
     }
 
-    // Register a new device
     const response = await fetch(
       `${API_BASE_URL}/devices/register`,
       {
@@ -34,7 +33,6 @@ export async function registerDevice() {
       throw new Error(data.message || "Device registration failed");
     }
 
-    // Save device credentials in this browser
     localStorage.setItem(DEVICE_TOKEN_KEY, data.deviceToken);
     localStorage.setItem(DEVICE_ID_KEY, data.deviceId);
 
@@ -54,7 +52,6 @@ export async function apiRequest(endpoint, options = {}) {
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
-
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${credentials.deviceToken}`,
