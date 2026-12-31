@@ -1,33 +1,42 @@
 const express = require("express");
 const dotenv = require("dotenv");
+const cors = require("cors");
+
 const connectDB = require("./config/db");
 
 dotenv.config();
 
 const app = express();
 
-// Allow the server to read JSON data
+// Allow frontend to communicate with backend
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+  })
+);
+
+// Allow server to read JSON data
 app.use(express.json());
 
-// Connect transaction routes
+// Transaction routes
 app.use(
   "/api/transactions",
   require("./routes/transactionRoutes")
 );
 
-// Connect device routes
+// Device routes
 app.use(
   "/api/devices",
   require("./routes/deviceRoutes")
 );
 
-// Connect settings routes
+// Settings routes
 app.use(
   "/api/settings",
   require("./routes/settingsRoutes")
 );
 
-// Connect category routes
+// Category routes
 app.use(
   "/api/categories",
   require("./routes/categoryRoutes")
