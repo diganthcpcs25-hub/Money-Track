@@ -23,6 +23,15 @@ function getToday() {
 
 function App() {
   const [transactions, setTransactions] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [toastMessage, setToastMessage] = useState("");
+
+  useEffect(() => {
+    if (!toastMessage) return;
+
+    const timer = setTimeout(() => setToastMessage(""), 2000);
+    return () => clearTimeout(timer);
+  }, [toastMessage]);
 
   const [activeTab, setActiveTab] = useState("Home");
 
@@ -71,7 +80,9 @@ setTransactions(sortedTransactions);
         console.log("Transactions loaded from MongoDB");
       } catch (error) {
         console.error("Unable to load transactions:", error);
-        alert("Unable to load transactions from the server: " + error.message);
+        setToastMessage("Unable to load transactions. Please refresh and try again.");
+      } finally {
+        setIsLoading(false);
       }
     }
 
@@ -188,10 +199,14 @@ const sortedTransactions = [...formattedTransactions].sort(
 
 setTransactions(sortedTransactions);
 
+      const wasEditing = Boolean(editingId);
       setEditingId(null);
       setActiveTab("Home");
-
-      alert("Transaction saved successfully!");
+      setToastMessage(
+        wasEditing
+          ? "Transaction updated successfully ✓"
+          : "Transaction added successfully ✓"
+      );
     } catch (error) {
       console.error("Save transaction error:", error);
       alert("Unable to save transaction: " + error.message);
@@ -1540,12 +1555,69 @@ setTransactions(sortedTransactions);
       </header>
 
       <main className="main-content">
-        {activeTab === "Home" && renderDashboard()}
-        {activeTab === "Add" && renderAddScreen()}
-        {activeTab === "History" && renderHistory()}
-        {activeTab === "Reports" && renderReports()}
-        {activeTab === "Settings" && renderSettings()}
+        {isLoading ? (
+          <div
+            role="status"
+            aria-live="polite"
+            style={{
+              minHeight: "55vh",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "12px",
+              color: "#5140e8",
+              fontWeight: 600,
+            }}
+          >
+            <div
+              style={{
+                width: "34px",
+                height: "34px",
+                border: "4px solid #e7e5ff",
+                borderTop: "4px solid #5140e8",
+                borderRadius: "50%",
+                animation: "moneytrack-spin 0.8s linear infinite",
+              }}
+            />
+            <span>Loading your transactions...</span>
+            <style>{`@keyframes moneytrack-spin { to { transform: rotate(360deg); } }`}</style>
+          </div>
+        ) : (
+          <>
+            {activeTab === "Home" && renderDashboard()}
+            {activeTab === "Add" && renderAddScreen()}
+            {activeTab === "History" && renderHistory()}
+            {activeTab === "Reports" && renderReports()}
+            {activeTab === "Settings" && renderSettings()}
+          </>
+        )}
       </main>
+
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            position: "fixed",
+            left: "50%",
+            bottom: "90px",
+            transform: "translateX(-50%)",
+            zIndex: 1000,
+            padding: "12px 18px",
+            borderRadius: "10px",
+            background: "#202124",
+            color: "#ffffff",
+            boxShadow: "0 4px 16px rgba(0,0,0,0.2)",
+            fontSize: "14px",
+            fontWeight: 600,
+            textAlign: "center",
+            maxWidth: "calc(100% - 32px)",
+          }}
+        >
+          {toastMessage}
+        </div>
+      )}
 
       <nav className="bottom-navigation">
         {[
